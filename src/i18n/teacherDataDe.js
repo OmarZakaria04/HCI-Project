@@ -224,6 +224,40 @@ const teacherDataDe = {
   ],
   students,
   studentDetails: {
+    1: {
+      gaps: ["Fortgeschrittenes Kürzen von Brüchen"],
+      redFlags: [],
+      repeated: ["Gelegentliche Rundungsfehler bei mehrschrittigen Aufgaben"],
+      subjects: [
+        { id: "math", name: "Mathematik", label: "Mathe", teacher: "Frau Radwa", value: 85, stars: 4.5, letter: "B+" },
+        { id: "science", name: "Naturwissenschaften", label: "Sachunterricht", teacher: "Herr Ahmed", value: 90, stars: 5.0, letter: "A" },
+        { id: "english", name: "Englisch & Lesen", label: "Englisch", teacher: "Herr Said", value: 82, stars: 4.0, letter: "B" },
+        { id: "social", name: "Gesellschaftslehre", label: "Geschichte/Geo", teacher: "Herr Yasser", value: 86, stars: 4.5, letter: "B+" },
+        { id: "art", name: "Kunst & Verhalten", label: "Kunst", teacher: "Frau Nour", value: 95, stars: 5.0, letter: "A+" },
+      ],
+      topics: [
+        { label: "Multiplikation", value: 88 },
+        { label: "Textaufg.", value: 82 },
+        { label: "Brüche", value: 78 },
+        { label: "Dezimalzahlen", value: 85 },
+        { label: "Geometrie", value: 90 },
+      ],
+      assessments: [
+        {
+          id: "hw1",
+          title: "HA1",
+          submissionType: "scan",
+          score: "3/3",
+          feedback: "Hervorragende Arbeit bei allen mehrschrittigen Rechenaufgaben.",
+          items: [
+            { q: "12 × 4", answer: "48", correct: true, erasingNoise: 5 },
+            { q: "Größer: 1/2 oder 1/3?", answer: "1/2", correct: true, erasingNoise: 4 },
+            { q: "3/4 + 1/4", answer: "1", correct: true, erasingNoise: 6 },
+          ],
+        },
+      ],
+      messages: { student: [], parent: [] },
+    },
     2: {
       gaps: ["Brüche vergleichen", "Einmaleins"],
       redFlags: [
@@ -231,6 +265,13 @@ const teacherDataDe = {
         { id: 2, text: "Wiederholte Fehler bei Brüchen in 3 Aufgaben" },
       ],
       repeated: ["Hält 1/3 für größer als 1/2", "Lässt den Übertrag beim Multiplizieren aus"],
+      subjects: [
+        { id: "math", name: "Mathematik", label: "Mathe", teacher: "Frau Radwa", value: 38, stars: 2.5, letter: "F" },
+        { id: "science", name: "Naturwissenschaften", label: "Sachunterricht", teacher: "Herr Ahmed", value: 45, stars: 2.5, letter: "F" },
+        { id: "english", name: "Englisch & Lesen", label: "Englisch", teacher: "Herr Said", value: 40, stars: 2.5, letter: "F" },
+        { id: "social", name: "Gesellschaftslehre", label: "Geschichte/Geo", teacher: "Herr Yasser", value: 48, stars: 3.0, letter: "D" },
+        { id: "art", name: "Kunst & Verhalten", label: "Kunst", teacher: "Frau Nour", value: 55, stars: 3.0, letter: "C" },
+      ],
       topics: [
         { label: "Multiplikation", value: 45 },
         { label: "Textaufg.", value: 50 },
@@ -273,6 +314,13 @@ const teacherDataDe = {
       gaps: ["Brüche addieren"],
       redFlags: [{ id: 1, text: "Macht wiederholt Fehler bei Bruchaufgaben" }],
       repeated: ["Addiert Zähler und Nenner getrennt"],
+      subjects: [
+        { id: "math", name: "Mathematik", label: "Mathe", teacher: "Frau Radwa", value: 52, stars: 3.0, letter: "D" },
+        { id: "science", name: "Naturwissenschaften", label: "Sachunterricht", teacher: "Herr Ahmed", value: 65, stars: 3.5, letter: "C" },
+        { id: "english", name: "Englisch & Lesen", label: "Englisch", teacher: "Herr Said", value: 58, stars: 3.0, letter: "D" },
+        { id: "social", name: "Gesellschaftslehre", label: "Geschichte/Geo", teacher: "Herr Yasser", value: 60, stars: 3.5, letter: "C" },
+        { id: "art", name: "Kunst & Verhalten", label: "Kunst", teacher: "Frau Nour", value: 80, stars: 4.5, letter: "B" },
+      ],
       topics: [
         { label: "Multiplikation", value: 70 },
         { label: "Textaufg.", value: 65 },

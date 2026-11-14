@@ -237,6 +237,37 @@ export const students = [
 ];
 
 export const studentDetails = {
+  1: {
+    gaps: ["Advanced fraction simplification"],
+    redFlags: [],
+    repeated: ["Occasional rounding in multi-step problems"],
+    subjects: [
+      { id: "math", name: "Mathematics", label: "Math", teacher: "Mrs. Radwa", value: 85, stars: 4.5, letter: "B+" },
+      { id: "science", name: "Science", label: "Science", teacher: "Mr. Ahmed", value: 90, stars: 5.0, letter: "A" },
+      { id: "english", name: "English & Reading", label: "English", teacher: "Mr. Said", value: 82, stars: 4.0, letter: "B" },
+      { id: "social", name: "Social Studies", label: "Social", teacher: "Mr. Yasser", value: 86, stars: 4.5, letter: "B+" },
+      { id: "art", name: "Art & Conduct", label: "Art", teacher: "Ms. Nour", value: 95, stars: 5.0, letter: "A+" },
+    ],
+    topics: [
+      { label: "Multiplication", value: 88 },
+      { label: "Word Probs", value: 82 },
+      { label: "Fractions", value: 78 },
+      { label: "Decimals", value: 85 },
+      { label: "Geometry", value: 90 },
+    ],
+    assessments: [
+      {
+        id: "hw1", title: "HW1", submissionType: "scan", score: "3/3",
+        feedback: "Outstanding work on all multi-step calculation sets.",
+        items: [
+          { q: "12 × 4", answer: "48", correct: true, erasingNoise: 5 },
+          { q: "Bigger: 1/2 or 1/3?", answer: "1/2", correct: true, erasingNoise: 4 },
+          { q: "3/4 + 1/4", answer: "1", correct: true, erasingNoise: 6 },
+        ],
+      },
+    ],
+    messages: { student: [], parent: [] },
+  },
   2: {
     gaps: ["Comparing fractions", "Multiplication facts"],
     redFlags: [
@@ -244,6 +275,13 @@ export const studentDetails = {
       { id: 2, text: "Repeated mistakes in fractions across 3 assignments" },
     ],
     repeated: ["Treats 1/3 as larger than 1/2", "Skips the carry step when multiplying"],
+    subjects: [
+      { id: "math", name: "Mathematics", label: "Math", teacher: "Mrs. Radwa", value: 38, stars: 2.5, letter: "F" },
+      { id: "science", name: "Science", label: "Science", teacher: "Mr. Ahmed", value: 45, stars: 2.5, letter: "F" },
+      { id: "english", name: "English & Reading", label: "English", teacher: "Mr. Said", value: 40, stars: 2.5, letter: "F" },
+      { id: "social", name: "Social Studies", label: "Social", teacher: "Mr. Yasser", value: 48, stars: 3.0, letter: "D" },
+      { id: "art", name: "Art & Conduct", label: "Art", teacher: "Ms. Nour", value: 55, stars: 3.0, letter: "C" },
+    ],
     topics: [
       { label: "Multiplication", value: 45 },
       { label: "Word Probs", value: 50 },
@@ -280,6 +318,13 @@ export const studentDetails = {
     gaps: ["Adding fractions"],
     redFlags: [{ id: 1, text: "Keeps missing fraction problems" }],
     repeated: ["Adds numerators and denominators separately"],
+    subjects: [
+      { id: "math", name: "Mathematics", label: "Math", teacher: "Mrs. Radwa", value: 52, stars: 3.0, letter: "D" },
+      { id: "science", name: "Science", label: "Science", teacher: "Mr. Ahmed", value: 65, stars: 3.5, letter: "C" },
+      { id: "english", name: "English & Reading", label: "English", teacher: "Mr. Said", value: 58, stars: 3.0, letter: "D" },
+      { id: "social", name: "Social Studies", label: "Social", teacher: "Mr. Yasser", value: 60, stars: 3.5, letter: "C" },
+      { id: "art", name: "Art & Conduct", label: "Art", teacher: "Ms. Nour", value: 80, stars: 4.5, letter: "B" },
+    ],
     topics: [
       { label: "Multiplication", value: 70 },
       { label: "Word Probs", value: 65 },

@@ -8,6 +8,19 @@ import ParentMessageModal from "../../components/ParentMessageModal";
 import keepDialogFocus from "../../utils/dialogFocus";
 import "../../styles/teacher-student-details.css";
 
+function StarDisplay({ stars }) {
+  const full = Math.floor(stars);
+  const half = stars % 1 !== 0;
+  const empty = Math.max(0, 5 - Math.ceil(stars));
+  return (
+    <span className="tsd-star-gold" aria-label={`${stars} / 5 stars`}>
+      {"★".repeat(full)}
+      {half && "½"}
+      <span className="tsd-stars-muted">{"☆".repeat(empty)}</span>
+    </span>
+  );
+}
+
 export default function TeacherStudentDetails() {
   const { classId, studentId } = useParams();
   return <StudentView key={`${classId}:${studentId}`} />;
@@ -25,11 +38,65 @@ function StudentView() {
   const assessments = details?.assessments ?? [];
   const gaps = details?.gaps ?? [];
   const repeated = details?.repeated ?? [];
-  const topics = (details?.topics ?? []).map((topic) => ({
+
+  const [analyticsMode, setAnalyticsMode] = useState("subjects");
+
+  const getStarRating = (score) => {
+    if (score >= 90) return 5;
+    if (score >= 80) return 4.5;
+    if (score >= 70) return 4;
+    if (score >= 60) return 3.5;
+    if (score >= 50) return 3;
+    return 2.5;
+  };
+
+  const getLetterGrade = (score) => {
+    if (score >= 95) return "A+";
+    if (score >= 90) return "A";
+    if (score >= 85) return "B+";
+    if (score >= 80) return "B";
+    if (score >= 75) return "C+";
+    if (score >= 70) return "C";
+    if (score >= 60) return "D";
+    return "F";
+  };
+
+  const studentBaseGrade = student?.grade ?? 75;
+  const rawSubjects = details?.subjects ?? [
+    { id: "math", name: tr("Mathematics", "Mathematik"), label: tr("Math", "Mathe"), teacher: "Mrs. Radwa", value: Math.min(100, Math.max(30, studentBaseGrade + 2)) },
+    { id: "science", name: tr("Science", "Naturwissenschaften"), label: tr("Science", "Naturwiss."), teacher: "Mr. Ahmed", value: Math.min(100, Math.max(35, studentBaseGrade + 5)) },
+    { id: "english", name: tr("English & Reading", "Englisch & Lesen"), label: tr("English", "Englisch"), teacher: "Mr. Said", value: Math.min(100, Math.max(32, studentBaseGrade - 3)) },
+    { id: "social", name: tr("Social Studies", "Sachunterricht"), label: tr("Social", "Sachkunde"), teacher: "Mr. Yasser", value: Math.min(100, Math.max(35, studentBaseGrade + 1)) },
+    { id: "art", name: tr("Art & Conduct", "Kunst & Verhalten"), label: tr("Art", "Kunst"), teacher: "Ms. Nour", value: Math.min(100, Math.max(40, student?.attendance ?? 85)) },
+  ];
+
+  const subjects = rawSubjects.map((sub) => {
+    const stars = sub.stars ?? getStarRating(sub.value);
+    const letter = sub.letter ?? getLetterGrade(sub.value);
+    return { ...sub, stars, letter };
+  });
+
+  const chartSubjects = subjects.map((sub) => ({
+    label: sub.label,
+    value: sub.value,
+  }));
+
+  const avgSubjectScore = Math.round(subjects.reduce((sum, s) => sum + s.value, 0) / subjects.length);
+  const overallStars = getStarRating(avgSubjectScore);
+
+  const rawTopics = (details?.topics?.length ? details.topics : [
+    { label: "Multiplication", value: Math.min(100, Math.max(25, studentBaseGrade - 2)) },
+    { label: "Word Probs", value: Math.min(100, Math.max(25, studentBaseGrade - 6)) },
+    { label: "Fractions", value: Math.min(100, Math.max(20, studentBaseGrade - 12)) },
+    { label: "Decimals", value: Math.min(100, Math.max(25, studentBaseGrade + 2)) },
+    { label: "Geometry", value: Math.min(100, Math.max(30, studentBaseGrade + 5)) },
+  ]).map((topic) => ({
     ...topic,
     label: topic.label === "Word Probs" ? tr("Word problems", "Textaufgaben") : topic.label,
+    stars: getStarRating(topic.value),
   }));
-  const chartTopics = topics.filter((topic) => Number.isFinite(topic.value) && topic.value >= 0 && topic.value <= 100);
+
+  const chartTopics = rawTopics.filter((topic) => Number.isFinite(topic.value) && topic.value >= 0 && topic.value <= 100);
 
   const [assessmentIndex, setAssessmentIndex] = useState(0);
   const [flagStatuses, setFlagStatuses] = useState({});
@@ -151,55 +218,170 @@ function StudentView() {
 
       <div className="tsd-sections">
         <section className="tsd-board tsd-objectives" aria-labelledby="tsd-overview-title">
-          <header className="tsd-panel-heading"><h2 ref={overviewRef} tabIndex={-1} id="tsd-overview-title">{tr("Learning Objectives", "Lernziele")}</h2></header>
+          <header className="tsd-panel-heading"><h2 ref={overviewRef} tabIndex={-1} id="tsd-overview-title">{tr("Star Analytical Profile & Learning Objectives", "Sternen-Analytik & Lernziele")}</h2></header>
           <div className="tsd-objectives-grid">
             <div className="tsd-topics">
-              {topics.length > 0 ? (
-                <div className="tsd-topic-inset">
-                  <h3>{tr("Topic scores", "Themenwerte")}</h3>
-                  {chartTopics.length >= 3 && <div className="tsd-radar" aria-hidden="true"><RadarChart data={chartTopics} size={400} /></div>}
-                  <dl className="tsd-topic-scores">
-                    {topics.map((topic) => <div key={topic.label}><dt>{topic.label}</dt><dd>{chartTopics.includes(topic) ? percentage(topic.value) : tr("Not available", "Nicht verfügbar")}</dd></div>)}
-                  </dl>
+              <div className="tsd-topic-inset">
+                <div className="tsd-analytics-header">
+                  <div>
+                    <h3>{tr("Star Analytics Overview", "Sternen-Analytik Übersicht")}</h3>
+                    <p className="tsd-analytics-sub">
+                      {analyticsMode === "subjects"
+                        ? tr("Subject-by-subject star radar & 5-star evaluation ratings.", "Fächerbezogenes Sternen-Radar & 5-Sterne-Bewertung.")
+                        : tr("Topic-by-topic math competency star radar & diagnostics.", "Themenbezogenes Mathe-Radar & Kompetenzdiagnostik.")}
+                    </p>
+                  </div>
+                  <div className="tsd-analytics-nav" role="tablist" aria-label={tr("Analytics mode", "Analytik-Modus")}>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={analyticsMode === "subjects"}
+                      className={`tsd-nav-pill ${analyticsMode === "subjects" ? "active" : ""}`}
+                      onClick={() => setAnalyticsMode("subjects")}
+                    >
+                      🌟 {tr("Subject Star Analytics", "Fächer-Sternenanalytik")}
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={analyticsMode === "topics"}
+                      className={`tsd-nav-pill ${analyticsMode === "topics" ? "active" : ""}`}
+                      onClick={() => setAnalyticsMode("topics")}
+                    >
+                      📐 {tr("Topic Mastery", "Themenbeherrschung")}
+                    </button>
+                  </div>
                 </div>
-              ) : <p className="tsd-empty">{tr("No topic analysis available.", "Keine Themenanalyse verfügbar.")}</p>}
 
-            </div>
-            <div className="tsd-support">
-              {visibleFlags.length > 0 && (
-                <div className="tsd-findings">
-                  <h3>{tr("Support flags", "Förderhinweise")}</h3>
-                  <p className="tsd-meta">
-                    {pendingFlags
-                      ? lang === "de"
-                        ? `${pendingFlags} ${pendingFlags === 1 ? "Hinweis muss" : "Hinweise müssen"} geprüft werden.`
-                        : `${pendingFlags} ${pendingFlags === 1 ? "flag needs" : "flags need"} review.`
-                      : tr("All active flags reviewed.", "Alle aktiven Hinweise wurden geprüft.")}
-                  </p>
-                  <ul className="tsd-flags">
-                    {visibleFlags.map((flag) => (
-                      <li key={flag.id}>
-                        <p>{flag.text}</p>
-                        {flag.status === "confirmed" ? <p className="tsd-flag-status">{tr("Confirmed", "Bestätigt")}</p> : (
-                          <div className="tsd-flag-actions">
-                            <button type="button" className="tsd-button" aria-label={tr(`Confirm support flag: ${flag.text}`, `Förderhinweis bestätigen: ${flag.text}`)} onClick={() => confirmFlag(flag.id)}>{tr("Confirm", "Bestätigen")}</button>
-                            <button type="button" className="tsd-button tsd-outline" aria-label={tr(`Dismiss support flag: ${flag.text}`, `Förderhinweis verwerfen: ${flag.text}`)} onClick={(event) => {
-                              flagTriggerRef.current = event.currentTarget;
-                              setDismissing(flag);
-                              dismissRef.current.showModal();
-                              cancelRef.current.focus();
-                            }}>{tr("Dismiss", "Verwerfen")}</button>
-                          </div>
-                        )}
-                      </li>
-                    ))}
-                  </ul>
+                <div className="tsd-star-overview">
+                  <div className="tsd-star-overall-val">
+                    <span>{tr("Overall Academic Standing:", "Gesamteinstufung:")}</span>
+                    <StarDisplay stars={overallStars} />
+                    <span className="tsd-star-score-pill">{overallStars} / 5.0</span>
+                  </div>
+                  <span className="tsd-overall-avg-badge">{percentage(avgSubjectScore)} {tr("Average", "Schnitt")}</span>
                 </div>
-              )}
-              {gaps.length > 0 && <div className="tsd-findings"><h3>{tr("Topics needing practice", "Themen mit Übungsbedarf")}</h3><ul className="tsd-finding-list">{gaps.map((gap) => <li key={gap}>{gap}</li>)}</ul></div>}
-              {repeated.length > 0 && <div className="tsd-findings"><h3>{tr("Repeated mistakes", "Wiederholte Fehler")}</h3><ul className="tsd-finding-list">{repeated.map((mistake) => <li key={mistake}>{mistake}</li>)}</ul></div>}
-              {!hasFindings && <p className="tsd-empty">{findingsAvailable ? tr("No learning gaps, repeated mistakes, or active support flags recorded.", "Keine Lernlücken, wiederholten Fehler oder aktiven Förderhinweise erfasst.") : tr("Learning gaps, repeated mistakes, and support flags are not available yet.", "Lernlücken, wiederholte Fehler und Förderhinweise sind noch nicht verfügbar.")}</p>}
+
+                <div className="tsd-radar" aria-hidden="true">
+                  <RadarChart data={analyticsMode === "subjects" ? chartSubjects : chartTopics} size={320} />
+                </div>
+              </div>
             </div>
+
+            <div className="tsd-analytics-cards-col">
+              <div className="tsd-topic-inset">
+                <div className="tsd-cards-header">
+                  <h3>
+                    {analyticsMode === "subjects"
+                      ? tr("Subject Star Breakdown", "Fächer-Sternenübersicht")
+                      : tr("Topic Mastery Breakdown", "Themenbeherrschung Details")}
+                  </h3>
+                  <span className="tsd-cards-count-badge">
+                    {analyticsMode === "subjects"
+                      ? `${subjects.length} ${tr("subjects", "Fächer")}`
+                      : `${rawTopics.length} ${tr("topics", "Themen")}`}
+                  </span>
+                </div>
+
+                {analyticsMode === "subjects" ? (
+                  <div className="tsd-subject-star-grid">
+                    {subjects.map((sub) => (
+                      <div key={sub.name} className="tsd-subject-card">
+                        <div className="tsd-subject-top">
+                          <div>
+                            <h4 className="tsd-subject-title">
+                              {sub.name}
+                              <span className="tsd-subject-teacher">({sub.teacher})</span>
+                            </h4>
+                          </div>
+                          <div className="tsd-subject-rating-box">
+                            <StarDisplay stars={sub.stars} />
+                            <span className="tsd-subject-letter">{sub.letter}</span>
+                          </div>
+                        </div>
+                        <div className="tsd-subject-bottom">
+                          <div className="tsd-subject-meter">
+                            <div
+                              className="tsd-subject-fill"
+                              style={{ width: `${sub.value}%` }}
+                              role="progressbar"
+                              aria-valuenow={sub.value}
+                              aria-valuemin="0"
+                              aria-valuemax="100"
+                            />
+                          </div>
+                          <span className="tsd-subject-score">{percentage(sub.value)}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="tsd-subject-star-grid">
+                    {rawTopics.map((topic) => (
+                      <div key={topic.label} className="tsd-subject-card">
+                        <div className="tsd-subject-top">
+                          <div>
+                            <h4 className="tsd-subject-title">{topic.label}</h4>
+                          </div>
+                          <div className="tsd-subject-rating-box">
+                            <StarDisplay stars={topic.stars} />
+                          </div>
+                        </div>
+                        <div className="tsd-subject-bottom">
+                          <div className="tsd-subject-meter">
+                            <div
+                              className="tsd-subject-fill"
+                              style={{ width: `${topic.value}%` }}
+                              role="progressbar"
+                              aria-valuenow={topic.value}
+                              aria-valuemin="0"
+                              aria-valuemax="100"
+                            />
+                          </div>
+                          <span className="tsd-subject-score">{percentage(topic.value)}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="tsd-support-row">
+            {visibleFlags.length > 0 && (
+              <div className="tsd-findings">
+                <h3>{tr("Support flags", "Förderhinweise")}</h3>
+                <p className="tsd-meta">
+                  {pendingFlags
+                    ? lang === "de"
+                      ? `${pendingFlags} ${pendingFlags === 1 ? "Hinweis muss" : "Hinweise müssen"} geprüft werden.`
+                      : `${pendingFlags} ${pendingFlags === 1 ? "flag needs" : "flags need"} review.`
+                    : tr("All active flags reviewed.", "Alle aktiven Hinweise wurden geprüft.")}
+                </p>
+                <ul className="tsd-flags">
+                  {visibleFlags.map((flag) => (
+                    <li key={flag.id}>
+                      <p>{flag.text}</p>
+                      {flag.status === "confirmed" ? <p className="tsd-flag-status">{tr("Confirmed", "Bestätigt")}</p> : (
+                        <div className="tsd-flag-actions">
+                          <button type="button" className="tsd-button" aria-label={tr(`Confirm support flag: ${flag.text}`, `Förderhinweis bestätigen: ${flag.text}`)} onClick={() => confirmFlag(flag.id)}>{tr("Confirm", "Bestätigen")}</button>
+                          <button type="button" className="tsd-button tsd-outline" aria-label={tr(`Dismiss support flag: ${flag.text}`, `Förderhinweis verwerfen: ${flag.text}`)} onClick={(event) => {
+                            flagTriggerRef.current = event.currentTarget;
+                            setDismissing(flag);
+                            dismissRef.current.showModal();
+                            cancelRef.current.focus();
+                          }}>{tr("Dismiss", "Verwerfen")}</button>
+                        </div>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {gaps.length > 0 && <div className="tsd-findings"><h3>{tr("Topics needing practice", "Themen mit Übungsbedarf")}</h3><ul className="tsd-finding-list">{gaps.map((gap) => <li key={gap}>{gap}</li>)}</ul></div>}
+            {repeated.length > 0 && <div className="tsd-findings"><h3>{tr("Repeated mistakes", "Wiederholte Fehler")}</h3><ul className="tsd-finding-list">{repeated.map((mistake) => <li key={mistake}>{mistake}</li>)}</ul></div>}
+            {!hasFindings && <p className="tsd-empty">{findingsAvailable ? tr("No learning gaps, repeated mistakes, or active support flags recorded.", "Keine Lernlücken, wiederholten Fehler oder aktiven Förderhinweise erfasst.") : tr("Learning gaps, repeated mistakes, and support flags are not available yet.", "Lernlücken, wiederholte Fehler und Förderhinweise sind noch nicht verfügbar.")}</p>}
           </div>
         </section>
 

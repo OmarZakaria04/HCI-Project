@@ -140,7 +140,7 @@ function ClassRoster({ selected, roster }) {
                 <td>{percentage(student.attendance)}</td>
                 <td>{Number.isFinite(student.grade) ? `${letter(student.grade)} · ${student.grade}%` : tr("Not available", "Nicht verfügbar")}</td>
                 <td><Link className="classes-student-link" to={`/teacher/classes/${selected.id}/students/${student.id}`}
-                  aria-label={tr(`View student ${student.name}`, `Schüler ${student.name} ansehen`)}>{tr("View student", "Schüler ansehen")}</Link></td>
+                  aria-label={tr(`View student ${student.name} star analytics`, `Schüler ${student.name} Sternen-Analytik ansehen`)}>★ {tr("View student", "Schüler ansehen")}</Link></td>
               </tr>
             )) : (
               <tr><td colSpan={4} className="classes-empty">
